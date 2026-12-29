@@ -25,7 +25,11 @@ def terminal_command(options, language, theme="dark"):
         "--hold",
         *option_args(options),
     ]
-    for terminal, flags in [
+    return terminal_for_command(command, language)
+
+
+def terminal_for_command(command, language):
+    terminals = [
         ("xterm", ["-e"]),
         ("gnome-terminal", ["--wait", "--"]),
         ("konsole", ["-e"]),
@@ -35,11 +39,26 @@ def terminal_command(options, language, theme="dark"):
         ("kitty", ["--"]),
         ("foot", ["--"]),
         ("alacritty", ["-e"]),
-    ]:
+    ]
+    if "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper().split(":"):
+        # Prefer the native terminal in the actual desktop session.
+        terminals.sort(key=lambda entry: entry[0] != "konsole")
+    for terminal, flags in terminals:
         path = shutil.which(terminal)
         if path:
             return [path, *flags, *command]
     raise core.InstallError(tr("missing_terminal", language))
+
+
+GUIDED_INSTALLER = "/run/current-system/profile/bin/security-ops-install"
+
+
+def guided_alongside_command(language):
+    if not getattr(core, "_securityops_adapter_ready", False) or not (
+        os.path.isfile(GUIDED_INSTALLER) and os.access(GUIDED_INSTALLER, os.X_OK)
+    ):
+        raise core.InstallError("Security Ops guided installer is unavailable.")
+    return terminal_for_command([GUIDED_INSTALLER, "--alongside-only"], language)
 
 
 class InstallerWindow:
@@ -265,6 +284,18 @@ class InstallerWindow:
             self.label(
                 line, tr(mode + "_help", self.language), 10, self.MUTED, wraplength=610
             ).pack(anchor="w", padx=22, pady=(4, 0))
+        if getattr(core, "_securityops_adapter_ready", False) and os.path.isfile(GUIDED_INSTALLER):
+            ttk.Button(
+                content,
+                text=("Instalar ao lado do Windows (assistido)" if self.language == "pt-BR"
+                      else "Install alongside Windows (guided)"),
+                command=self.start_alongside,
+            ).pack(anchor="w", pady=(4, 10))
+            self.label(content,
+                ("Use espaço não alocado; o instalador assistido é aberto em inglês."
+                 if self.language == "pt-BR" else
+                 "Use unallocated space; the guided installer will open in a terminal."),
+                10, self.MUTED, wraplength=610).pack(anchor="w")
         form = tk.Frame(content, bg=self.BG)
         form.pack(fill="x", pady=(12, 4))
         form.columnconfigure(0, weight=1)
@@ -678,7 +709,21 @@ class InstallerWindow:
         except (core.InstallError, OSError, ValueError) as exc:
             self.error(exc)
 
+    def start_alongside(self):
+        if self.child is not None and self.child.poll() is None:
+            self.error(core.InstallError("An installer terminal is already open."))
+            return
+        try:
+            self.child = subprocess.Popen(guided_alongside_command(self.language), cwd=core.ROOT)
+            self.invalidate()
+            self.display(tr("terminal_note", self.language))
+        except (core.InstallError, OSError) as exc:
+            self.error(exc)
+
     def start(self):
+        if self.child is not None and self.child.poll() is None:
+            self.error(core.InstallError("An installer terminal is already open."))
+            return
         if not self.reviewed:
             return
         try:

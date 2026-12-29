@@ -26,6 +26,8 @@ FILES = [
     "guix_installer/__init__.py",
     "guix_installer/__main__.py",
     "guix_installer/core.py",
+    "guix_installer/cow_lifecycle.py",
+    "guix_installer/securityops_os.py",
     "guix_installer/defconfig.py",
     "guix_installer/branding.py",
     "guix_installer/channels.py",

@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import shutil
+import stat
 import sys
 import tempfile
 from dataclasses import asdict
@@ -153,7 +154,8 @@ def show_plan(options, language, json_output=False, theme="dark"):
 def choose_options(options, language):
     print("\n" + terminal_logo() + "\nGNU GUIX INSTALLER\n" + tr("subtitle", language))
     print("1. " + tr("manager", language) + "\n2. " + tr("system", language))
-    choice = input("[1/2] (1): ").strip() or "1"
+    default_mode = "2" if options.mode == "system" else "1"
+    choice = input(f"[1/2] ({default_mode}): ").strip() or default_mode
     if choice not in {"1", "2"}:
         raise core.InstallError("Choose 1 or 2.")
     options.mode = "manager" if choice == "1" else "system"
@@ -210,9 +212,13 @@ def choose_options(options, language):
             )
         browser_answer = input(
             tr("browsers", language)
-            + " [torbrowser, librewolf, chromium, zen-browser] (none): "
+            + " [torbrowser, librewolf, chromium, zen-browser] ("
+            + (",".join(options.browsers) or "none") + "; - clears): "
         ).strip()
-        if browser_answer:
+        if browser_answer == "-":
+            options.browsers = ()
+            options.default_browser = ""
+        elif browser_answer:
             browsers = tuple(
                 name.strip()
                 for name in browser_answer.replace(" ", ",").split(",")
@@ -234,15 +240,13 @@ def choose_options(options, language):
             else:
                 options.browsers = ()
                 options.default_browser = ""
-        else:
-            options.browsers = ()
-            options.default_browser = ""
         print("\n" + tr("kernel", language) + ":")
         print("  1. " + tr("kernel_linux_libre", language))
         print("  2. " + tr("kernel_linux", language))
         print("  3. " + tr("kernel_zen", language))
         print("  4. " + tr("kernel_securityops", language))
-        kernel = input("[1/2/3/4] (1): ").strip() or "1"
+        default_kernel = str(core.KERNEL_CHOICES.index(options.kernel) + 1)
+        kernel = input(f"[1/2/3/4] ({default_kernel}): ").strip() or default_kernel
         options.kernel = {
             "1": "linux-libre",
             "2": "linux",
@@ -252,18 +256,21 @@ def choose_options(options, language):
         if not options.kernel:
             raise core.InstallError("Choose 1, 2, 3 or 4.")
         options.kernel_version = input(
-            tr("kernel_version", language) + " [" + tr("latest", language) + "]: "
-        ).strip()
-        options.kernel_config = input(tr("kernel_config", language) + ": ").strip()
+            tr("kernel_version", language) + " ["
+            + (options.kernel_version or tr("latest", language)) + "]: "
+        ).strip() or options.kernel_version
+        config = input(tr("kernel_config", language) + f" ({options.kernel_config}; - clears): ").strip()
+        options.kernel_config = "" if config == "-" else config or options.kernel_config
         selected = []
         print("\n" + tr("channels_help", language))
         for name in core.channels_catalog.OPTIONAL_NAMES:
             channel = core.channels_catalog.CHANNELS[name]
+            default_channel = "Y/n" if name in options.channels else "y/N"
             answer = (
-                input(f"[{name}] {channel.description[language == 'pt-BR']} [y/N]: ")
+                input(f"[{name}] {channel.description[language == 'pt-BR']} [{default_channel}]: ")
                 .strip()
                 .lower()
-            )
+            ) or ("y" if name in options.channels else "n")
             if answer in {"y", "yes", "s", "sim"}:
                 selected.append(name)
         options.channels = tuple(selected)
@@ -273,7 +280,21 @@ def choose_options(options, language):
 def elevate(options, language, theme, hold=False):
     if os.geteuid() == 0:
         return
-    sudo = shutil.which("sudo")
+    # GNU Guix exposes the privileged sudo wrapper separately from the
+    # non-setuid profile binary. Do not change sudo authentication policy.
+    sudo = None
+    for candidate in ("/run/setuid-programs/sudo", "/run/privileged/bin/sudo"):
+        try:
+            metadata = os.stat(candidate)
+        except OSError:
+            continue
+        if (stat.S_ISREG(metadata.st_mode) and metadata.st_uid == 0
+                and metadata.st_mode & stat.S_ISUID
+                and not metadata.st_mode & 0o022
+                and os.access(candidate, os.X_OK)):
+            sudo = candidate
+            break
+    sudo = sudo or shutil.which("sudo")
     if not sudo:
         raise core.InstallError(
             "sudo is required. Run this command as root in a terminal."

@@ -558,12 +558,25 @@ def backing_disks(device):
             "--raw",
             "--paths",
             "--output",
-            "NAME,TYPE",
+            "NAME,TYPE,RO",
             device.split("[", 1)[0],
         ],
         capture=True,
     )
-    disks = {row.split()[0] for row in rows.splitlines() if row.split()[-1] == "disk"}
+    # The Guix live ISO resolves to an optical device, not a writable disk.
+    # Keep its verified read-only ROM identity in the protected set; writable
+    # or unrecognized optical devices and malformed inventory fail closed.
+    disks = set()
+    for row in rows.splitlines():
+        fields = row.split()
+        if (len(fields) != 3 or not fields[0].startswith("/dev/")
+                or fields[2] not in {"0", "1"}):
+            raise InstallError("Incomplete live backing-device inventory; refusing writes.")
+        name, kind, readonly = fields
+        if kind == "rom" and readonly != "1":
+            raise InstallError("Optical backing device is not read-only; refusing writes.")
+        if kind == "disk" or (kind == "rom" and readonly == "1"):
+            disks.add(name)
     if not disks:
         raise InstallError(
             "No physical backing disk could be resolved; refusing writes."

@@ -1,3 +1,9 @@
+guix-install (0.5.6-1) unstable; urgency=medium
+
+  * Correct live-media preflight, KDE terminal and wizard defaults.
+
+ -- Security Ops <sac@securityops.co>  Tue, 29 Dec 2026 20:30:00 -0300
+
 guix-install (0.5.5-1) unstable; urgency=medium
 
   * Configure native browser and terminal preferences and executable River startup.

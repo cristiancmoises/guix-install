@@ -6,6 +6,10 @@
 
 ![Native GUI with the default black, gold and orange theme](docs/screenshots/gui-en.png)
 
+## What changed in 0.5.6
+
+The installer protects read-only optical boot media, selects the trusted Guix sudo wrapper, prefers Konsole on KDE, preserves terminal defaults, and prevents duplicate installation terminals. The optional Security Ops live adapter contains guarded COW and pinned-profile integration; it requires the matching distribution release provider. Desktop r19 completed installation and first boot. The Secure Boot/Windows alongside end-to-end test is still pending.
+
 ## What changed in 0.5.5
 
 This update applies selected browser and terminal defaults to new user homes, makes River startup executable, and retries a second HTTPS mirror when manager release downloads fail. Release signatures remain mandatory.

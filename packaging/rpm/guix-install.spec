@@ -1,5 +1,5 @@
 Name:           guix-install
-Version:        0.5.5
+Version:        0.5.6
 Release:        1
 Summary:        Install GNU Guix from any GNU/Linux distribution
 License:        GPL-3.0-or-later
@@ -41,6 +41,8 @@ install -Dm644 assets/guix-logo.png %{buildroot}%{_datadir}/pixmaps/guix-logo.pn
 %{_datadir}/pixmaps/guix-logo.png
 
 %changelog
+* Tue Dec 29 2026 Security Ops <sac@securityops.co> - 0.5.6-1
+- Correct live-media preflight, KDE terminal and wizard defaults.
 * Tue Nov 17 2026 Security Ops <sac@securityops.co> - 0.5.5-1
 - Configure native desktop defaults and retry release download transport failures.
 * Mon Nov 16 2026 Security Ops <sac@securityops.co> - 0.5.4-1

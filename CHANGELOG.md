@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.6 — 2026-12-29
+
+- Protect read-only optical live media while failing closed on malformed or writable optical inventories.
+- Prefer verified root-owned Guix setuid sudo wrappers and KDE's native terminal.
+- Retain selected system, kernel, browser and channel presets when accepting terminal defaults.
+- Prevent duplicate installer terminals; offer the guided Windows alongside action only in the verified Security Ops distribution adapter.
+- Include the optional Security Ops release adapter and guarded live COW lifecycle, scoped preflight and authenticated pinned profile selection. These require the distribution's release provider; the standalone launcher does not activate them.
+- The Desktop r19 integration completed a graphical KDE installation and first boot from its installed disk. Secure Boot and Windows alongside end-to-end validation remain separate, pending tests.
+
 ## 0.5.5 — 2026-11-17
 
 - Retry a second HTTPS mirror on manager release transport failures, select the newest matching architecture, and keep signature failures fatal.

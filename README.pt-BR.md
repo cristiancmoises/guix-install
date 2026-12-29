@@ -6,6 +6,10 @@
 
 ![GUI real em português, com tema preto, dourado e laranja](docs/screenshots/gui-pt-BR.png)
 
+## Novidades da versão 0.5.6
+
+O instalador protege a mídia óptica somente leitura, usa o wrapper sudo confiável do Guix, prioriza Konsole no KDE, preserva as opções do assistente e evita terminais duplicados de instalação. O adaptador live opcional do Security Ops inclui COW protegido e perfil autenticado fixado; requer o provedor da release correspondente. A Desktop r19 concluiu a instalação e o primeiro boot. A homologação completa de Secure Boot e instalação lado a lado com Windows ainda está pendente.
+
 ## Novidades da versão 0.5.5
 
 Esta atualização aplica os padrões escolhidos de navegador e terminal aos novos diretórios pessoais, torna a inicialização do River executável e tenta um segundo espelho HTTPS quando o download do gerenciador falha. A verificação de assinatura continua obrigatória.
