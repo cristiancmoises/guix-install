@@ -6,6 +6,8 @@
 
 ![GUI real em português, com tema preto, dourado e laranja](docs/screenshots/gui-pt-BR.png)
 
+Os módulos opcionais de integração Security Ops mantêm seus avisos AGPL-3.0-or-later e o [texto da licença](LICENSE-AGPL-3.0). O instalador independente mantém sua licença GPL existente.
+
 ## Novidades da versão 0.5.6
 
 O instalador protege a mídia óptica somente leitura, usa o wrapper sudo confiável do Guix, prioriza Konsole no KDE, preserva as opções do assistente e evita terminais duplicados de instalação. O adaptador live opcional do Security Ops inclui COW protegido e perfil autenticado fixado; requer o provedor da release correspondente. A Desktop r19 concluiu a instalação e o primeiro boot. A homologação completa de Secure Boot e instalação lado a lado com Windows ainda está pendente.

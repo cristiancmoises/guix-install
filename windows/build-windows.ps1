@@ -39,6 +39,7 @@ Assert-NativeSuccess 'PyInstaller installation'
     --add-data "assets\guix-logo.txt;assets" `
     --add-data "LICENSE;." `
     --add-data "COPYING;." `
+    --add-data "LICENSE-AGPL-3.0;." `
     windows_main.py
 Assert-NativeSuccess 'PyInstaller executable build'
 Assert-BuildOutput 'dist\GuixInstall.exe'

@@ -13,3 +13,4 @@ override_dh_auto_install:
 	install -Dm644 assets/guix-logo.png debian/guix-install/usr/share/pixmaps/guix-logo.png
 	install -Dm644 LICENSE debian/guix-install/usr/share/doc/guix-install/copyright
 	install -Dm644 COPYING debian/guix-install/usr/share/doc/guix-install/COPYING
+	install -Dm644 LICENSE-AGPL-3.0 debian/guix-install/usr/share/doc/guix-install/LICENSE-AGPL-3.0

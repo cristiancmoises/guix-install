@@ -23,6 +23,7 @@ FILES = [
     "channels.scm",
     "LICENSE",
     "COPYING",
+    "LICENSE-AGPL-3.0",
     "guix_installer/__init__.py",
     "guix_installer/__main__.py",
     "guix_installer/core.py",
