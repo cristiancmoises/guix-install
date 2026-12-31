@@ -255,6 +255,9 @@ def activate(core: Any, root: Path | None = None) -> None:
                     "Other desktops require another kernel or an explicit custom configuration."
                 )
             missing = set(core.channels_catalog.OPTIONAL_NAMES) - set(options.channels)
+            extra = set(options.channels) - set(core.channels_catalog.OPTIONAL_NAMES)
+            if extra:
+                raise core.InstallError("Unexpected release channels: " + ", ".join(sorted(extra)))
             if missing:
                 raise core.InstallError(
                     "The complete Security Ops OS requires all release channels: "

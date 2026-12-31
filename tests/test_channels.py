@@ -6,8 +6,8 @@ from guix_installer import channels, core
 class ChannelSelectionTests(unittest.TestCase):
     def test_dependencies_close_automatically(self):
         self.assertEqual(
-            channels.normalize(("small-guix",), "linux-libre"),
-            ("small-guix", "sops-guix", "gocix"),
+            channels.normalize(("securityops",), "linux-libre"),
+            ("nonguix", "securityops"),
         )
 
     def test_blob_kernels_require_nonguix(self):
@@ -24,8 +24,8 @@ class ChannelSelectionTests(unittest.TestCase):
         text = channels.render(("securityops",), "linux-libre")
         self.assertIn("(list\n", text)
         self.assertIn("(name 'guix)", text)
-        self.assertIn('(commit "505ade83fc62b438c558653dd57f7fb3b197cc8f")', text)
-        self.assertIn('(commit "017b9e3aa09bbafca341dfba7c91ca96211e8020")', text)
+        self.assertIn('(commit "6014a8bbc0a2275d2078b4a2a3a36dc7a046f02a")', text)
+        self.assertIn('(commit "3bc183e63eb41edebc6d95251d8d78199c47618c")', text)
         self.assertIn("(openpgp-fingerprint", text)
 
     def test_xlibre_now_comes_from_securityops(self):
@@ -33,13 +33,10 @@ class ChannelSelectionTests(unittest.TestCase):
         self.assertIn("securityops", selected)
         self.assertNotIn("guix-xlibre", channels.OPTIONAL_NAMES)
 
-    def test_radix_and_rosenthal_are_authenticated(self):
-        text = channels.render(("radix", "rosenthal"), "linux-libre")
-        for name in ("radix", "rosenthal"):
-            block = text.split(f"(name '{name})")[1].split(")\n (channel")[0]
-            self.assertIn("make-channel-introduction", block)
-        self.assertIn('(commit "d12acbe81ae3a5ff9ad8b705a13a5d1613384df4")', text)
-        self.assertIn('(commit "bfe0d7379d399c7886e7c991d0c4bd01a3dfb015")', text)
+    def test_retired_channels_never_render(self):
+        for name in ("radix", "rosenthal", "small-guix", "gocix", "sops-guix"):
+            with self.assertRaises(ValueError):
+                channels.render((name,), "linux-libre")
 
     def test_selected_descriptions_exist_in_both_languages(self):
         for channel in channels.CHANNELS.values():

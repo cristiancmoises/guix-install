@@ -8,6 +8,10 @@
 
 The optional Security Ops integration modules retain their AGPL-3.0-or-later notices and [license text](LICENSE-AGPL-3.0). The standalone installer retains its existing GPL license.
 
+## What changed in 0.5.7
+
+The authenticated channel catalogue now contains Guix, Nonguix and SecurityOps. SecurityOps requires Nonguix; a Guix-only Linux-libre installation remains available. Retired channels are refused. The distribution release remains subject to its own end-to-end qualification.
+
 ## What changed in 0.5.6
 
 The installer protects read-only optical boot media, selects the trusted Guix sudo wrapper, prefers Konsole on KDE, preserves terminal defaults, and prevents duplicate installation terminals. The optional Security Ops live adapter contains guarded COW and pinned-profile integration; it requires the matching distribution release provider. Desktop r19 completed installation and first boot. The Secure Boot/Windows alongside end-to-end test is still pending.
@@ -29,8 +33,7 @@ pinned by SHA-256 in the generated configuration, 7.3.4 at this release):
 
 The SecurityOps choice uses the maintainer's Linux kernel configuration and hardened boot arguments. Every kernel accepts an optional `--kernel-config` file. Zen applies the corresponding upstream patchset, 7.3.4 at this release-zen2, verified by SHA-256. A missing Zen release produces an error instead of substituting mainline Linux. `--kernel-version 7.3` pins an exact release; blank means
 newest stable. Optional channels from the maintainer's authenticated
-`channels.guix` (Nonguix, Security Ops, Small Guix, Sops-Guix, Gocix,
-Radix, Rosenthal) are selectable in the GUI, the wizard and `--channel`, each
+`channels.guix` (Nonguix and Security Ops) are selectable in the GUI, the wizard and `--channel`, each
 with a short description. Dependencies close automatically; XLibre ships
 inside the Security Ops channel.
 
@@ -166,7 +169,7 @@ cd guix-install
 ./installer.sh disks
 ./installer.sh plan --mode system --disk /dev/example --username alice
 ./installer.sh plan --mode system --disk /dev/example --kernel securityops \
-    --channel securityops --channel small-guix
+    --channel securityops --channel nonguix
 ./installer.sh plan --kernel linux --kernel-version 7.3.4
 ./installer.sh plan --kernel zen --kernel-config ./my-zen.defconfig
 ./installer.sh plan --desktop sway --terminal kitty --terminal foot \
@@ -234,7 +237,7 @@ Command names and exit statuses are retained in a root-readable `/var/log/guix-i
 
 The installer carries forward **specific safeguards**, not the full Security Ops OS distribution: fail-closed target checks, swap/holder protection, disk identity rechecks, private state, authenticated pinned channels, explicit firmware choice and no automatic reboot. It does not copy the ISO's package set, hardening claims, custom substitute keys or build gate status.
 
-The bundled installer is based on [GNU Guix commit 94bbecec](https://codeberg.org/guix/guix/src/commit/94bbecec92475689df5b9056720795d40e0198a3/etc/guix-install.sh); its original and local hashes and verification changes are in [vendor/provenance.json](vendor/provenance.json). The system-channel pins reproduce the maintainer's `securityops-iso/channels.guix` graph at the Security Ops OS v1.14.0 revisions (Guix `505ade83`, Nonguix `c241d19f`, Security Ops `017b9e3`, plus the signed Radix, Rosenthal and Small Guix checkpoints), with their published introductions retained. Pins are deliberate compatibility inputs, not a promise that they are the latest or security-qualified releases. No custom substitute key is authorized by this wrapper.
+The bundled installer is based on [GNU Guix commit 94bbecec](https://codeberg.org/guix/guix/src/commit/94bbecec92475689df5b9056720795d40e0198a3/etc/guix-install.sh); its original and local hashes and verification changes are in [vendor/provenance.json](vendor/provenance.json). The system-channel pins reproduce the maintainer's `securityops-iso/channels.guix` graph at the three-channel release-candidate revisions (Guix `6014a8bb`, Nonguix `c241d19f`, Security Ops `3bc183e`), with their published introductions retained. Pins are deliberate compatibility inputs, not a promise that they are the latest or security-qualified releases. No custom substitute key is authorized by this wrapper.
 
 ```sh
 python3 -m unittest discover -s tests -v

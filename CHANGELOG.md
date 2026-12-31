@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.7 — 2026-12-31
+
+- Reduce the authenticated catalogue to Guix, Nonguix and SecurityOps; SecurityOps explicitly requires Nonguix. Refuse retired channels and preserve the pure Linux-libre choice.
+
 ## 0.5.6 — 2026-12-29
 
 - Protect read-only optical live media while failing closed on malformed or writable optical inventories.

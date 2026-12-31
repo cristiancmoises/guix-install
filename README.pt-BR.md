@@ -8,6 +8,10 @@
 
 Os módulos opcionais de integração Security Ops mantêm seus avisos AGPL-3.0-or-later e o [texto da licença](LICENSE-AGPL-3.0). O instalador independente mantém sua licença GPL existente.
 
+## Novidades da versão 0.5.7
+
+O catálogo autenticado agora contém Guix, Nonguix e SecurityOps. SecurityOps requer Nonguix; a instalação Linux-libre somente com Guix continua disponível. Canais retirados são recusados. A release da distribuição continua sujeita à homologação completa.
+
 ## Novidades da versão 0.5.6
 
 O instalador protege a mídia óptica somente leitura, usa o wrapper sudo confiável do Guix, prioriza Konsole no KDE, preserva as opções do assistente e evita terminais duplicados de instalação. O adaptador live opcional do Security Ops inclui COW protegido e perfil autenticado fixado; requer o provedor da release correspondente. A Desktop r19 concluiu a instalação e o primeiro boot. A homologação completa de Secure Boot e instalação lado a lado com Windows ainda está pendente.
@@ -32,7 +36,7 @@ Todo kernel aceita uma defconfig opcional via `--kernel-config`, que agora é
 aplicada de verdade pelo `customize-linux` em vez de ser ignorada.
 `--kernel-version 7.3` fixa uma versão exata; vazio significa a última
 stable. Canais opcionais do `channels.guix` autenticado do mantenedor
-(Nonguix, Security Ops, Small Guix, Sops-Guix, Gocix, Radix e Rosenthal)
+(Nonguix e Security Ops)
 podem ser escolhidos na GUI, no assistente ou com `--channel`, cada um com
 uma descrição curta. As dependências são fechadas automaticamente; o XLibre
 vem dentro do canal Security Ops.
@@ -170,7 +174,7 @@ cd guix-install
 ./installer.sh disks
 ./installer.sh plan --mode system --disk /dev/example --username alice
 ./installer.sh plan --mode system --disk /dev/example --kernel securityops \
-    --channel securityops --channel small-guix
+    --channel securityops --channel nonguix
 ./installer.sh plan --kernel linux --kernel-version 7.3.4
 ./installer.sh plan --desktop sway --terminal kitty --terminal foot \
     --default-terminal foot --browser librewolf --default-browser librewolf
@@ -238,7 +242,7 @@ Comandos e códigos de saída ficam em `/var/log/guix-install-*.log`, legível s
 
 Foram reaproveitadas **proteções específicas** do Security Ops OS: recusa de destinos inseguros, proteção de swap/dependentes, nova conferência de identidade, estado privado, canais autenticados e fixados, firmware opcional e ausência de reinício automático. Não são copiados o conjunto de pacotes da ISO, suas declarações de hardening, chaves de substitutos ou resultados de gates de compilação.
 
-O instalador é baseado no [commit GNU Guix 94bbecec](https://codeberg.org/guix/guix/src/commit/94bbecec92475689df5b9056720795d40e0198a3/etc/guix-install.sh); os hashes original e local e as alterações de verificação estão em [vendor/provenance.json](vendor/provenance.json). Os commits dos canais reproduzem o grafo `securityops-iso/channels.guix` do mantenedor nas revisões do Security Ops OS v1.14.0 (Guix `505ade83`, Nonguix `c241d19f`, Security Ops `017b9e3`, além dos checkpoints assinados de Radix, Rosenthal e Small Guix), preservando suas introduções publicadas. São escolhas de compatibilidade, sem promessa de serem versões mais recentes ou qualificadas para segurança. Este wrapper não autoriza chaves de substitutos personalizados.
+O instalador é baseado no [commit GNU Guix 94bbecec](https://codeberg.org/guix/guix/src/commit/94bbecec92475689df5b9056720795d40e0198a3/etc/guix-install.sh); os hashes original e local e as alterações de verificação estão em [vendor/provenance.json](vendor/provenance.json). Os commits dos canais reproduzem o grafo `securityops-iso/channels.guix` do mantenedor nas revisões candidatas de três canais (Guix `6014a8bb`, Nonguix `c241d19f`, Security Ops `3bc183e`), preservando suas introduções publicadas. São escolhas de compatibilidade, sem promessa de serem versões mais recentes ou qualificadas para segurança. Este wrapper não autoriza chaves de substitutos personalizados.
 
 ```sh
 python3 -m unittest discover -s tests -v
